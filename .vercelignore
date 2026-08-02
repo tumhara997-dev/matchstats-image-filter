@@ -1,0 +1,14 @@
+.git
+.gitignore
+__pycache__
+*.pyc
+.env.local
+.claude
+preprocess.py
+.idea
+.vscode
+venv
+env
+node_modules
+.claude
+*.md

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Odds Filter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🎯 Image Odds Filter</h1>
+            <p class="subtitle">Search cricket match statistics by number range</p>
+        </header>
+
+        <div class="search-panel">
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="min">From</label>
+                    <input type="number" id="min" placeholder="0" value="70">
+                </div>
+                <div class="input-field">
+                    <label for="max">To</label>
+                    <input type="number" id="max" placeholder="100" value="80">
+                </div>
+                <button id="searchBtn" class="btn-search">🔍 Search</button>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <p id="stats" class="stats-text">Loading statistics...</p>
+        </div>
+
+        <div class="results-panel">
+            <h2 id="resultTitle" class="result-title">Ready to search</h2>
+            <div id="loading" class="loading" style="display:none;">
+                ⏳ Processing your search...
+            </div>
+            <div id="noResults" class="no-results" style="display:none;">
+                No images found in this range. Try a different number range.
+            </div>
+            <div id="imageGrid" class="image-grid"></div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="modal" style="display:none;">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="modalImage" alt="">
+        <div class="modal-info">
+            <p id="modalFileName"></p>
+            <p id="modalNumbers"></p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
