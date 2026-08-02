@@ -1,9 +1,12 @@
-from flask import Flask, render_template, request, jsonify, send_from_directory
+from flask import Flask, render_template, request, jsonify, redirect
 import os
 import json
 
 app = Flask(__name__)
 IMAGES_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Cloudinary configuration
+CLOUDINARY_URL_BASE = "https://res.cloudinary.com/Root/image/upload"
 
 # Load cached data
 cached_data = {}
@@ -17,14 +20,22 @@ def load_cache():
             cached_data = json.load(f)
     return cached_data
 
+def filename_to_cloudinary_url(filename):
+    """Convert filename to Cloudinary URL"""
+    # Replace spaces with underscores for URL safety
+    cloudinary_filename = filename.replace(' ', '_')
+    return f"{CLOUDINARY_URL_BASE}/{cloudinary_filename}"
+
 def filter_by_range(min_val, max_val):
     """Find images containing numbers in the given range"""
     results = []
     for filename, numbers in cached_data.items():
         matching_numbers = [n for n in numbers if min_val <= n <= max_val]
         if matching_numbers:
+            cloudinary_url = filename_to_cloudinary_url(filename)
             results.append({
                 'filename': filename,
+                'url': cloudinary_url,
                 'matching_numbers': sorted(matching_numbers),
                 'all_numbers': numbers
             })
@@ -60,10 +71,11 @@ def filter_images():
     except ValueError:
         return jsonify({'success': False, 'error': 'Invalid number format'}), 400
 
-@app.route('/images/<filename>')
+@app.route('/images/<path:filename>')
 def serve_image(filename):
-    """Serve image files"""
-    return send_from_directory(IMAGES_DIR, filename)
+    """Redirect to Cloudinary URL"""
+    cloudinary_url = filename_to_cloudinary_url(filename)
+    return redirect(cloudinary_url)
 
 @app.route('/api/stats')
 def get_stats():

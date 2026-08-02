@@ -114,7 +114,7 @@ function displayImages(images) {
         card.className = 'image-card';
 
         const imgElement = document.createElement('img');
-        imgElement.src = `/images/${encodeURIComponent(img.filename)}`;
+        imgElement.src = img.url || `/images/${encodeURIComponent(img.filename)}`;
         imgElement.alt = img.filename;
 
         const infoDiv = document.createElement('div');
@@ -146,7 +146,7 @@ function openModal(imageData) {
     const modalFileName = document.getElementById('modalFileName');
     const modalNumbers = document.getElementById('modalNumbers');
 
-    modalImage.src = `/images/${encodeURIComponent(imageData.filename)}`;
+    modalImage.src = imageData.url || `/images/${encodeURIComponent(imageData.filename)}`;
     modalFileName.innerHTML = `<strong>File:</strong> ${imageData.filename}`;
     modalNumbers.innerHTML = `<strong>All Numbers in Image:</strong> ${imageData.all_numbers.join(', ')}`;
 
