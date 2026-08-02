@@ -1,20 +1,40 @@
 from flask import Flask, render_template, request, jsonify, send_from_directory
 import os
 import json
-from image_processor import ImageProcessor
 
 app = Flask(__name__)
 IMAGES_DIR = os.path.dirname(os.path.abspath(__file__))
 
-processor = ImageProcessor(IMAGES_DIR)
+# Load cached data
+cached_data = {}
+
+def load_cache():
+    """Load extracted data from cache"""
+    global cached_data
+    cache_path = os.path.join(IMAGES_DIR, 'extracted_data.json')
+    if os.path.exists(cache_path):
+        with open(cache_path, 'r') as f:
+            cached_data = json.load(f)
+    return cached_data
+
+def filter_by_range(min_val, max_val):
+    """Find images containing numbers in the given range"""
+    results = []
+    for filename, numbers in cached_data.items():
+        matching_numbers = [n for n in numbers if min_val <= n <= max_val]
+        if matching_numbers:
+            results.append({
+                'filename': filename,
+                'matching_numbers': sorted(matching_numbers),
+                'all_numbers': numbers
+            })
+    return sorted(results, key=lambda x: x['filename'])
 
 @app.before_request
-def load_or_process_images():
-    """Load cache if exists, otherwise process images"""
-    if not processor.data:
-        if not processor.load_cache():
-            print("Cache not found. Processing all images...")
-            processor.process_all_images()
+def ensure_cache_loaded():
+    """Load cache on first request"""
+    if not cached_data:
+        load_cache()
 
 @app.route('/')
 def index():
@@ -28,7 +48,7 @@ def filter_images():
         min_val = int(data.get('min', 0))
         max_val = int(data.get('max', 100))
 
-        results = processor.filter_by_range(min_val, max_val)
+        results = filter_by_range(min_val, max_val)
 
         return jsonify({
             'success': True,
@@ -48,15 +68,15 @@ def serve_image(filename):
 @app.route('/api/stats')
 def get_stats():
     """Get overall statistics"""
-    if not processor.data:
+    if not cached_data:
         return jsonify({'total_images': 0, 'total_numbers': 0})
 
     all_numbers = []
-    for numbers in processor.data.values():
+    for numbers in cached_data.values():
         all_numbers.extend(numbers)
 
     return jsonify({
-        'total_images': len(processor.data),
+        'total_images': len(cached_data),
         'total_unique_numbers': len(set(all_numbers)),
         'min_number': min(all_numbers) if all_numbers else 0,
         'max_number': max(all_numbers) if all_numbers else 0
